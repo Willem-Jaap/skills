@@ -25,6 +25,7 @@ These run only when you type them (`disable-model-invocation: true`).
 - **[threadship](skills/threadship/SKILL.md)**: Start `/ship` in a new T3 Code thread with its own worktree, one thread per issue.
 - **[dpr](skills/dpr/SKILL.md)**: Open a draft PR for the work already in the checkout, following ship's rules for branch, commit and description.
 - **[dependabot](skills/dependabot/SKILL.md)**: Triage open Dependabot PRs: merge the safe ones, rebase the stale ones, and refuse the rest with a reason.
+- **[checkout](skills/checkout/SKILL.md)**: Check out a PR or branch, get the app running fast, and list the frontend URLs it changes as links.
 - **[eyesupgrade](skills/eyesupgrade/SKILL.md)**: Upgrade the Eyes SDKs in every project that uses them, with one PR per repo.
 
 ### Model-invoked
