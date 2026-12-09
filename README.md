@@ -2,6 +2,8 @@
 
 My agent skills. They work in Claude Code, Codex and other harnesses that read [Agent Skills](https://agentskills.io).
 
+Browse them at [skills.willemjaap.com](https://skills.willemjaap.com). The page lives in [`site/`](site/).
+
 ## Install
 
 ```bash
