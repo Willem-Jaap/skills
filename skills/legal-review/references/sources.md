@@ -10,6 +10,7 @@ Where to check a citation, per jurisdiction. Only these count as verification. C
 | --- | --- | --- |
 | Dutch law | `nl BW 6:233`, `nl BW7 404`, `nl Rv 241`, `nl Aw 45j`, `nl BWBR0001886 2` | wetten.overheid.nl, current version |
 | Dutch law on a date | `nl BW 6:96 --date 2024-10-17` | the version in force on that date |
+| Offline: does the article exist? | `exists BW 6:233` | bundled index, see below |
 | Find a Dutch law's id | `find Telecommunicatiewet` | zoekservice.overheid.nl (SRU) |
 | EU legislation | `eu GDPR 28 --lang nl`, `eu DATA-ACT 13`, `eu 32019L0770 8` | Publications Office (the EUR-Lex text) |
 | Amended EU act | `eu 02002L0058-20091219 5` | the consolidated version, by consolidated CELEX |
@@ -17,6 +18,8 @@ Where to check a citation, per jurisdiction. Only these count as verification. C
 | CJEU judgment | `cjeu C-131/12` | Publications Office: court, date, keywords, parties |
 | Many at once | `batch citations.txt` (one command per line) | all of the above |
 | Aliases | `laws` | |
+
+`exists` and `council.py precheck` use `data/nl-articles.json.gz`: the article numbers of every Dutch regulation in force on the snapshot date they print, from [lean-dutch-law](https://github.com/degrootruben/lean-dutch-law) (BWB data, CC0). It holds no text and no leden, so it catches invented and repealed article numbers and nothing else. An article newer than the snapshot shows up as `MISSING`. To refresh it: `git pull` in a checkout of that repo, then `scripts/build_index.py <checkout>`.
 
 Known gaps:
 

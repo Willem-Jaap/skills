@@ -21,7 +21,7 @@ The council exists because one model's memory of the law is not a source. Three 
 - **Reviewers stay independent until the debate.** Nobody sees another reviewer's output before submitting their own, and reviewers only see anonymous labels (A, B, C), never model names, so they argue with the reasoning and not the brand.
 - **Disagreement is information.** The judge rules on disputes with reasons and keeps reasonable dissent visible instead of averaging it away.
 
-`references/prompts.md` holds the briefs sent to reviewers. `references/sources.md` lists the official sources per jurisdiction. `scripts/cite.py` fetches the official text of a Dutch or EU provision, a Dutch ECLI or a CJEU judgment. `scripts/council.py` builds the briefs, tallies the disputes and collects the citations. Both scripts need only Python 3 and print their commands with `--help`.
+`references/prompts.md` holds the briefs sent to reviewers. `references/sources.md` lists the official sources per jurisdiction. `scripts/cite.py` fetches the official text of a Dutch or EU provision, a Dutch ECLI or a CJEU judgment. `scripts/council.py` builds the briefs, tallies the disputes, collects the citations and flags cited Dutch articles that do not exist. Both scripts need only Python 3 and print their commands with `--help`.
 
 ## 1. Intake
 
@@ -69,6 +69,10 @@ Everything goes through files in the work directory, so that you never retype on
 
 A reviewer that reports finding nothing has not done the job well: check that it read the whole document before counting its silence as agreement. When a result is unusable, start one replacement from another model or vendor, not a repeat. When one reviewer runs far longer than the others (in the dry run one provider took two hours for a round the others did in ten minutes), tell the user and offer to continue without it, but only while at least two reviewers remain.
 
+6. When all reviews are in and Dutch law is involved: `council.py precheck <workdir>` looks up every Dutch article cited by the document and the reviewers in an offline index, in under a second. Confirm each `MISSING` or `REPEALED` with the `cite.py` command it prints:
+   - **Cited by the document**: read the quoted passage first, because the match is by pattern. A confirmed one is a finding; add it as the judge, unless a reviewer raised it.
+   - **Cited by a reviewer**: keep it for step 5. Do not edit the reviewer's file or tell the others; the debate stays theirs.
+
 ## 4. Debate
 
 **Round 1, cross-examination** (always). `council.py brief <workdir> --round 1` builds the briefs: the document, the reviewer's own findings, and the others' findings under their labels. Children keep no memory between tasks, so this is a new task per reviewer, started the same way as step 3. Each reviewer answers every finding of the others (agree, refine or challenge, with a reason), maintains, revises or withdraws its own, and may add issues everyone missed.
@@ -79,7 +83,7 @@ A reviewer that reports finding nothing has not done the job well: check that it
 
 ## 5. Verify the law
 
-Collect every citation that is still in play: the legal basis of surviving findings, the corrections offered in challenges, and anything you intend to cite yourself. Then check each one against the official text, never memory. `references/sources.md` says where to look per jurisdiction.
+Collect every citation that is still in play: the legal basis of surviving findings, the corrections offered in challenges, and anything you intend to cite yourself. Then check each one against the official text, never memory. Run `council.py precheck <workdir>` again first: the debate may have added articles that do not exist. It only says whether an article exists in its snapshot, so `EXISTS` never counts as verified, and `MISSING` only counts as wrong once `cite.py` finds nothing at the official source either. `references/sources.md` says where to look per jurisdiction.
 
 - **Dutch and EU legislation, Dutch and CJEU case law**: `council.py citations <workdir>` turns every citation in the round files into `citations.txt` (and lists what it could not parse in `citations-unparsed.txt`, to check by hand). Then `python3 ~/.agents/skills/legal-review/scripts/cite.py batch <workdir>/citations.txt > <workdir>/verify.txt` fetches them all in one call.
 - **Other sources**: the official sites in `references/sources.md`, with WebFetch or `curl`. When WebFetch is the only route, ask it to quote the article text verbatim, and treat a page that will not load as unverified, not as confirmed.

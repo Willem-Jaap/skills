@@ -6,6 +6,7 @@
   council.py brief <workdir> --round 2 --disputed A3,B5
   council.py tally <workdir>
   council.py citations <workdir>
+  council.py precheck <workdir>
 
 The work directory holds context.md and document.md (written in intake). Briefs are
 written as brief-r<round>-<label>.md and name the output file r<round>-<label>.json that
@@ -14,12 +15,15 @@ the reviewer must write. Templates come from ../references/prompts.md.
 `tally` prints every finding with the other reviewers' verdicts and the author's own
 response, and marks the open disputes. `citations` turns every citation in the round
 files into cite.py batch lines (citations.txt) and lists the ones it could not parse
-(citations-unparsed.txt) so they are checked by hand.
+(citations-unparsed.txt) so they are checked by hand. `precheck` looks up every Dutch
+article cited in document.md and in the round files so far in the offline index, and
+lists the ones that do not exist or are repealed (also in precheck.txt).
 """
 
 import json
 import os
 import re
+import shlex
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -206,7 +210,9 @@ EU_NAMES = {"AVG": "GDPR", "GDPR": "GDPR", "Dataverordening": "DATA-ACT", "Data 
 QUALIFIERS = re.compile(
     r"\b(lid|leden|sub|onder|punt|alinea|aanhef|paragraph|para|point|sentence|zin)\b\.?\s*(?:\d+[a-z]?|[a-z]{1,2})\b(?!:)"
     r"(?:\s*(?:-|,|en|and|t/m|tot en met)\s*(?:\d+[a-z]?|[a-z]{1,2})\b(?!:))*", re.I)
-ARTS = re.compile(r"\bart(?:ikel|icle)?s?\.?\s*((?:\d+[a-z]?:)?\d+[a-z]?(?:\s*(?:,|en|and|&)\s*(?:\d+[a-z]?:)?\d+[a-z]?)*)", re.I)
+NUM = r"(?:\d+[a-z]?:)?\d+(?:\.\d+)*[a-z]*"  # 6:233, 7A:1576, 11.7a, 7:658aa
+LIST_SEP = r"\s*(?:,\s*(?:en|and)\b|,|\ben\b|\band\b|&|\bt/m\b|\btot en met\b)\s*"
+ARTS = re.compile(r"\bart(?:ikelen|ikel|icles|icle|t|s)?\.?\s*(" + NUM + "(?:" + LIST_SEP + NUM + ")*)", re.I)
 
 
 def eu_celex(seg):
@@ -231,14 +237,19 @@ def parse_citation(c):
         lines.append(f"cjeu {m.group(1)}-{m.group(2)}/{m.group(3)}")
     for seg in re.split(r";", c):
         clean = QUALIFIERS.sub(" ", seg)
-        arts = [a.strip() for m in ARTS.finditer(clean) for a in re.split(r"\s*(?:,|\ben\b|\band\b|&)\s*", m.group(1)) if a.strip()]
+        arts = [a.strip() for m in ARTS.finditer(clean) for a in re.split(LIST_SEP, m.group(1), flags=re.I) if a.strip()]
         if not arts:
             continue
         celex = eu_celex(seg)
         eu_alias = next((alias for name, alias in EU_NAMES.items() if re.search(r"\b" + re.escape(name) + r"\b", seg)), None)
         nl_alias = next((alias for name, alias in DUTCH_LAWS.items() if alias and re.search(r"\b" + re.escape(name) + r"\b", seg)), None)
         bw = re.search(r"\bBW\b|Burgerlijk Wetboek", seg) and not re.search(r"Overgangswet", seg)
+        book = ""
         for a in arts:
+            if bw and ":" in a:
+                book = a.split(":")[0]
+            elif bw and book:  # "artikelen 6:236 en 237 BW"
+                a = f"{book}:{a}"
             if ":" in a and bw:
                 lines.append(f"nl BW {a}")
             elif celex:
@@ -250,8 +261,8 @@ def parse_citation(c):
     return lines
 
 
-def citations(work):
-    labels = settings(work).get("labels") or die("no council.json; run `brief --round 0` first")
+def collect(work):
+    """Citations in the round files: ({batch line: who}, {unparsed citation: who})."""
     seen, unparsed = {}, {}
 
     def add(c, who):
@@ -278,6 +289,12 @@ def citations(work):
         m = re.fullmatch(r"r(\d)-([A-Z])\.json", name)
         if m:
             walk(load_json(os.path.join(work, name)), f"{m.group(2)}{'' if m.group(1) == '0' else '@r' + m.group(1)}")
+    return seen, unparsed
+
+
+def citations(work):
+    settings(work).get("labels") or die("no council.json; run `brief --round 0` first")
+    seen, unparsed = collect(work)
     with open(os.path.join(work, "citations.txt"), "w", encoding="utf-8") as f:
         for line in sorted(seen):
             f.write(f"{line}\n")
@@ -287,6 +304,48 @@ def citations(work):
     print(f"{len(seen)} checkable lines -> {os.path.join(work, 'citations.txt')}")
     print(f"{len(unparsed)} unparsed -> {os.path.join(work, 'citations-unparsed.txt')} (check these by hand)")
     print(f"next: python3 {os.path.join(HERE, 'cite.py')} batch {os.path.join(work, 'citations.txt')}")
+
+
+def document_citations(work):
+    """{batch line: [quotes]} for articles the document itself cites next to a law's name."""
+    out = {}
+    path = os.path.join(work, "document.md")
+    if not os.path.exists(path):
+        return out
+    doc = re.sub(r"[*_`]", "", open(path, encoding="utf-8").read())
+    for para in re.split(r"\n\s*\n", doc):
+        para = QUALIFIERS.sub(" ", re.sub(r"\s+", " ", para))
+        for m in ARTS.finditer(para):
+            # Only the words right after the number: the document's own "artikel 5" names no law.
+            tail = re.split(r"[.;:()]|\bart(?:ikel|icle|\b)", para[m.end():m.end() + 60], maxsplit=1, flags=re.I)[0]
+            for line in parse_citation(m.group(0) + " " + tail):
+                out.setdefault(line, []).append(para[max(0, m.start() - 40):m.end() + 60].strip())
+    return out
+
+
+def precheck(work):
+    import cite
+    found = {line: [f"reviewer {w}" for w in sorted(who)] for line, who in collect(work)[0].items()}
+    for line, quotes in document_citations(work).items():
+        found.setdefault(line, []).append(f'document: "...{quotes[0]}..."')
+    counts, flagged = {}, []
+    for line in sorted(found):
+        cmd = shlex.split(line)
+        if cmd[0] != "nl":
+            continue
+        try:
+            status, msg = cite.lookup(cmd[1], cmd[2])
+        except SystemExit:  # a law cite.py does not know, e.g. BW Boek 9
+            status, msg = "UNKNOWN", f"no such law: {line}"
+        counts[status] = counts.get(status, 0) + 1
+        if status != "EXISTS":
+            flagged.append(f"{status}: {msg}\n" + "".join(f"    cited by {w}\n" for w in found[line])
+                           + f"    confirm: cite.py {line}\n")
+    summary = ", ".join(f"{n} {s.lower()}" for s, n in sorted(counts.items())) or "no Dutch articles found"
+    report = "\n".join(flagged + [f"precheck: {summary}. Existing articles are not verified yet; read their text in step 5."])
+    with open(os.path.join(work, "precheck.txt"), "w", encoding="utf-8") as f:
+        f.write(report + "\n")
+    print(report)
 
 
 def main(argv):
@@ -305,6 +364,8 @@ def main(argv):
               disputed=opts["disputed"].split(",") if opts.get("disputed") else None)
     elif cmd == "tally":
         tally(work)
+    elif cmd == "precheck":
+        precheck(work)
     elif cmd == "citations":
         citations(work)
     else:

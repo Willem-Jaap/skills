@@ -7,6 +7,7 @@ can be checked against the source instead of memory.
   cite.py ecli <ECLI>                              Dutch court decision, rechtspraak.nl open data
   cite.py cjeu <C-123/45> [--lang en|nl]           CJEU judgment by case number, Publications Office
   cite.py find <title words>                       find a Dutch law's BWBR id by title
+  cite.py exists <law> <article>                   offline: does this Dutch article exist? (no text)
   cite.py batch [file]                             one of the commands above per line (stdin if no file)
   cite.py laws                                     list the known aliases
 
@@ -16,13 +17,15 @@ Examples:
   cite.py eu GDPR 28 --lang nl cite.py eu 32023R2854 13
   cite.py ecli ECLI:NL:HR:1981:AG4158
 
-Exit codes: 0 found, 2 article or decision not found, 3 source unreachable or
-unknown law. Standard library only. Pages are cached for a day in
+Exit codes: 0 found, 2 article or decision not found (for `exists` also: repealed),
+3 source unreachable or unknown law. Standard library only. Pages are cached for a day in
 ~/.cache/legal-review (BW Boek 6 alone is 2.4 MB).
 """
 
+import gzip
 import hashlib
 import html
+import json
 import os
 import re
 import sys
@@ -33,6 +36,7 @@ import urllib.request
 UA = "legal-review-skill/1.0 (citation check)"
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.expanduser("~/.cache")), "legal-review")
 TTL = 24 * 3600
+INDEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "nl-articles.json.gz")
 
 # Dutch laws by BWB id. `cite.py nl <BWBR...>` works for anything not listed here.
 NL = {
@@ -125,7 +129,8 @@ def text_of(fragment):
     return "\n".join(l for l in lines if l)
 
 
-def nl(law, article, date=None):
+def resolve_nl(law, article):
+    """(BWB id, law name, article number) for a law alias or BWBR id."""
     article = article.strip()
     key = law.upper().replace(" ", "")
     if key == "BW":
@@ -142,6 +147,54 @@ def nl(law, article, date=None):
         bwb, name = NL[key]
     else:
         die(3, f"unknown law alias {law!r}; run `cite.py laws` or pass a BWBR id (search wetten.overheid.nl)")
+    return bwb, name, article
+
+
+_index = None
+
+
+def lookup(law, article):
+    """Offline existence check: (status, message). Status is EXISTS, REPEALED, MISSING or UNKNOWN.
+
+    Proves nothing about what an article says. MISSING is a lead to confirm online,
+    because the law may have changed since the snapshot."""
+    global _index
+    if _index is None:
+        try:
+            with gzip.open(INDEX, "rt", encoding="utf-8") as f:
+                _index = json.load(f)
+        except OSError as e:
+            _index = {"snapshot": None, "laws": {}, "error": str(e)}
+    if _index.get("error"):
+        return "UNKNOWN", f"no offline index ({_index['error']})"
+    bwb, name, article = resolve_nl(law, article)
+    entry = _index["laws"].get(bwb)
+    if not entry:
+        return "UNKNOWN", f"{name} ({bwb}) is not in the offline index of {_index['snapshot']}"
+    title, live, gone = entry
+    where = f"artikel {article} in {title or name} ({bwb}), snapshot {_index['snapshot']}"
+    nr = article.casefold()
+    if nr in (n.casefold() for n in live):
+        return "EXISTS", where
+    if nr in (n.casefold() for n in gone):
+        return "REPEALED", where
+    msg = where
+    if title.startswith("Burgerlijk Wetboek Boek"):
+        books = [k for k, (b, _) in NL.items() if re.fullmatch(r"BW\d+A?", k) and b != bwb
+                 and nr in (n.casefold() for n in _index["laws"].get(b, ["", [], []])[1])]
+        if books:
+            msg += f"; that number does exist in {', '.join(books)}"
+    return "MISSING", msg
+
+
+def exists(law, article):
+    status, msg = lookup(law, article)
+    print(f"{status}: {msg}")
+    sys.exit({"EXISTS": 0, "UNKNOWN": 3}.get(status, 2))
+
+
+def nl(law, article, date=None):
+    bwb, name, article = resolve_nl(law, article)
     # A bare /<date> URL only works for exact version dates; the jci link resolves any date.
     url = f"https://wetten.overheid.nl/jci1.3:c:{bwb}&g={date}&z={date}" if date else f"https://wetten.overheid.nl/{bwb}/"
     final, page = fetch(url)
@@ -318,6 +371,8 @@ def main(argv):
         find(" ".join(args))
     elif cmd == "nl" and len(args) == 2:
         nl(args[0], args[1], opts.get("date"))
+    elif cmd == "exists" and len(args) == 2:
+        exists(args[0], args[1])
     elif cmd == "eu" and len(args) == 2:
         eu(args[0], args[1], opts.get("lang") or "en")
     elif cmd == "ecli" and len(args) == 1:
