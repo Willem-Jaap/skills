@@ -36,3 +36,4 @@ The model can pick these up by itself, and you can type them too.
 
 - **[legal-review](skills/legal-review/SKILL.md)**: Review a contract or terms against the actual law with a council of models from different providers that argue with each other. Every citation is checked against the official text.
 - **[css-clamp](skills/css-clamp/SKILL.md)**: Generate fluid CSS `clamp()` values for type, spacing and layout with a bundled calculator, for plain CSS, custom properties and Tailwind.
+- **[lighthouse-100](skills/lighthouse-100/SKILL.md)**: Get a site to Lighthouse Performance 100 on mobile and desktop without changing how it looks or behaves. Locks the design with screenshots and the interactions with browser tests first, then keeps a fix only when the median moved and the locks stayed green.

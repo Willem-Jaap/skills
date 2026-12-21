@@ -1,0 +1,3 @@
+/* Used by the layout pass of the design lock: images and video keep their box
+   and disappear, so everything around and on top of them is compared strictly. */
+img, video { visibility: hidden !important; }
