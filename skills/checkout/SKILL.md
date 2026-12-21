@@ -3,6 +3,9 @@ name: checkout
 description: Check out a pull request or branch, get the app running fast, and list the frontend URLs the change touches as clickable links. Use as /checkout 515, /checkout <pr url> or /checkout <branch>.
 argument-hint: "[pr number | pr url | branch]"
 disable-model-invocation: true
+metadata:
+  summary: "Check out a PR or branch and get the app running fast."
+  blurb: "Lists the frontend URLs the change touches as clickable links, so you can review it in the browser straight away."
 ---
 
 # Checkout

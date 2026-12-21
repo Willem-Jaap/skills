@@ -2,6 +2,9 @@
 name: legal-review
 description: Review a legal document (algemene voorwaarden or terms and conditions, SLA, DPA or verwerkersovereenkomst, privacy policy, NDA, any contract) against the actual law of its jurisdiction, using a council of AI models from different providers. They review independently, cross-examine each other's findings, and every cited article or ECLI is checked against the official text (wetten.overheid.nl, EUR-Lex, rechtspraak.nl) before a judge writes a ranked report with redlines and a list of missing clauses. Use when the user asks to review, check, audit or legally assess a contract or terms, asks whether clauses are enforceable or lawful, or wants a second opinion on legal wording, even without the word council. Use as /legal-review <file | url | pasted text>.
 argument-hint: "<file | url | pasted text> [--council 2|3] [--rounds 1|2] [--jurisdiction NL] [--lang nl|en] [--for <party>]"
+metadata:
+  summary: "Review a contract against the actual law, with a council of models."
+  blurb: "Models from different providers review independently and cross-examine each other. Every cited article or ECLI is checked against the official text before a judge writes a ranked report with redlines and missing clauses."
 ---
 
 # Legal review council

@@ -1,6 +1,10 @@
 ---
 name: css-clamp
 description: Generate fluid CSS clamp() values for font sizes, spacing and layout that scale smoothly between two viewport or container widths. Use when the user asks for fluid or responsive typography, a fluid type scale, clamp() values, responsive padding/margins/gaps without breakpoints, or wants to replace stepped media-query sizes with a smooth value. Works for plain CSS, custom properties and Tailwind CSS.
+argument-hint: "<minSize> <maxSize> [minViewport] [maxViewport] [--unit vw|cqi]"
+metadata:
+  summary: "Generate fluid CSS clamp() values for type, spacing and layout."
+  blurb: "A bundled calculator turns two sizes at two widths into a clamp() that scales smoothly. Outputs plain CSS, custom properties or Tailwind."
 ---
 
 # CSS clamp()
