@@ -336,7 +336,7 @@ const CMDS = {
   <span class="cmd">whoami</span>          who made this
   <span class="cmd">clear</span>           clear the screen
 <span class="dim">keys: j/k move · enter open · c copy install · / focus prompt · ↑↓ history</span>`); },
-  ls(){ print(SKILLS.map(s => `<span class="${s.kind==='user'?'cmd':'hint'}">${s.name.padEnd(14)}</span><span class="muted">${esc(s.sum)}</span>`).join("\n")); },
+  ls(){ print(SKILLS.map(s => `<span class="${s.kind==='user'?'cmd':'hint'}">${s.name.padEnd(16)}</span><span class="muted">${esc(s.sum)}</span>`).join("\n")); },
   cat(a){ const s = a && find(a); if (!s) return print(`<span class="warn">cat: ${esc(a||"")}: no such skill</span> <span class="dim">(try ls)</span>`);
     print(`<span class="dim">---</span>\n<span class="muted">name:</span> ${s.name}\n<span class="muted">invoked by:</span> ${s.kind === "user" ? "you" : "the model, or you"}\n<span class="muted">usage:</span> /${s.name} <span class="warn">${esc(s.args)}</span>\n<span class="dim">---</span>\n${esc(s.desc)}`);
     const i = SKILLS.indexOf(s); select(i); toggle(rows[i], true); },
