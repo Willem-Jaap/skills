@@ -3,6 +3,9 @@ name: ship
 description: Ship a Linear issue end to end in any repo. Starts from the latest default branch, implements, verifies, commits, pushes and opens a draft PR that says what it fixes, why and how, with screenshots for UI changes and a checkbox list of what was tested. Resumable, a rerun only does the missing steps. Use as /ship PIX-123 or /ship <linear issue url>.
 argument-hint: "[PIX-123 | linear issue url] [--ready] [reviewer] [notes]"
 disable-model-invocation: true
+metadata:
+  summary: "Ship a Linear issue end to end."
+  blurb: "Branch from the latest default branch, implement, verify, and open a draft PR with screenshots and a checklist of what was tested. Resumable: a rerun only does the missing steps."
 ---
 
 # Ship

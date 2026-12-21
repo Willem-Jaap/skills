@@ -3,6 +3,9 @@ name: dpr
 description: Open a draft PR for the work already in this checkout, following the ship skill's rules for branch, commit, screenshots and PR description (what, why, how, and a checkbox list of what was tested). Does not implement anything. Use as /dpr, optionally with an issue (PIX-123 or a Linear URL), a reviewer or notes.
 argument-hint: "[PIX-123 | linear issue url] [reviewer] [notes]"
 disable-model-invocation: true
+metadata:
+  summary: "Open a draft PR for the work already in the checkout."
+  blurb: "Follows ship's rules for branch, commit, screenshots and PR description: what, why, how, and a checkbox list of what was tested. Does not implement anything."
 ---
 
 # Draft PR

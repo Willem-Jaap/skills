@@ -3,6 +3,9 @@ name: eyesupgrade
 description: Upgrade the Eyes SDKs (eyes-next, eyes-react, eyes-types) to the latest npm version in every project that uses them, with one PR per repo. Reads the changelogs first and asks which new changes to implement before opening anything. Run after an Eyes release. Use as /eyesupgrade, optionally with repos and flags.
 argument-hint: "[owner/repo ...] [--dry-run] [--ready]"
 disable-model-invocation: true
+metadata:
+  summary: "Upgrade the Eyes SDKs in every project that uses them."
+  blurb: "Reads the changelogs first and asks which new changes to implement, then opens one PR per repo for eyes-next, eyes-react and eyes-types."
 ---
 
 # Eyes upgrade

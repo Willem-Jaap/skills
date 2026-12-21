@@ -3,6 +3,9 @@ name: dependabot
 description: Triage open Dependabot PRs and merge the safe ones. Merges PRs with green CI and no breaking or unsafe changes, rebases PRs that conflict or are behind, and refuses (with a reason) anything with breaking changes, failing CI or suspicious contents. Works on the current repo by default, or on the user's personal account, a GitHub org, or a list of repos. Use as /dependabot, optionally with a scope (`me`, `org <name>`, `owner/repo ...`) and `--dry-run`.
 argument-hint: "[me | org <name> | owner/repo ...] [--dry-run]"
 disable-model-invocation: true
+metadata:
+  summary: "Triage open Dependabot PRs."
+  blurb: "Merges the safe ones with green CI, rebases the stale ones, and refuses the rest (breaking changes, failing CI, suspicious contents) with a reason. Works on a repo, your account or a whole org."
 ---
 
 # Dependabot

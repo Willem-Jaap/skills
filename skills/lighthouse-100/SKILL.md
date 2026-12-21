@@ -2,6 +2,9 @@
 name: lighthouse-100
 description: Get a website to a Lighthouse Performance score of 100 on mobile and desktop without changing how it looks or behaves, and prove both. Locks the design with full-page screenshots and the listed interactions with browser tests before touching anything, measures medians with a bundled script that shows which metric loses the points, applies one fix at a time, and keeps a fix only when the score moved and the locks stayed green. Use when someone asks for Lighthouse 100, a perfect or better PageSpeed Insights score, to "make this site faster without changing the design", to fix LCP, TBT, CLS or Core Web Vitals on a site whose design is signed off, or as /lighthouse-100 with a URL or serve command.
 argument-hint: "[deployed URL | build and serve commands] [key pages] [interactions that must keep working]"
+metadata:
+  summary: "Get a site to Lighthouse 100 without changing how it looks."
+  blurb: "Locks the design with full-page screenshots and the interactions with browser tests before touching anything. A bundled script measures medians and shows which metric loses the points. A fix is kept only when the score moved and the locks stayed green."
 ---
 
 # Lighthouse 100

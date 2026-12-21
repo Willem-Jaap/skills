@@ -3,6 +3,9 @@ name: threadship
 description: Start the ship flow for a Linear issue in a new T3 Code thread with its own worktree, so the current thread stays free. Use as /threadship PIX-123 or /threadship <linear issue url>; several issues get one thread each.
 argument-hint: "[PIX-123 | linear issue url]... [--ready] [reviewer] [notes]"
 disable-model-invocation: true
+metadata:
+  summary: "Start /ship in a new T3 Code thread with its own worktree."
+  blurb: "Keeps the current thread free. One thread per issue, so you can ship several Linear issues in parallel."
 ---
 
 # Threadship
