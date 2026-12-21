@@ -1,0 +1,12 @@
+{
+  "name": "lighthouse-lock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "node record.mjs",
+    "lock": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

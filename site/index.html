@@ -244,6 +244,10 @@ const SKILLS = [
     sum:"Generate fluid CSS clamp() values for type, spacing and layout.",
     desc:"A bundled calculator turns two sizes at two widths into a clamp() that scales smoothly. Outputs plain CSS, custom properties or Tailwind.",
     args:"<minSize> <maxSize> [minViewport] [maxViewport] [--unit vw|cqi]" },
+  { name:"lighthouse-100", kind:"model",
+    sum:"Get a site to Lighthouse 100 without changing how it looks.",
+    desc:"Locks the design with full-page screenshots and the interactions with browser tests before touching anything. A bundled script measures medians and shows which metric loses the points. A fix is kept only when the score moved and the locks stayed green.",
+    args:"[deployed URL | build and serve commands] [key pages] [interactions that must keep working]" },
 ];
 
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));

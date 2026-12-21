@@ -1,0 +1,11 @@
+{
+  "pages": ["/"],
+  "viewports": [
+    { "name": "mobile", "width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": true },
+    { "name": "desktop", "width": 1440, "height": 900, "deviceScaleFactor": 1 }
+  ],
+  "mask": [],
+  "fixedTime": null,
+  "seedRandom": true,
+  "freezeTimers": false
+}
